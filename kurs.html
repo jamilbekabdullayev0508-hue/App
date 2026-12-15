@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Kurs daftari</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314284b'/%3E%3Cpath d='M16 34l11 11 22-26' fill='none' stroke='%23f58220' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="kurs-manifest.json">
+<link rel="apple-touch-icon" href="kurs-icon.png">
+<link rel="icon" type="image/png" href="kurs-icon.png">
 <style>
 :root{--navy:#14284b;--ink:#17233a;--mut:#5d6a80;--line:#dde3ec;--bg:#f3f5f9;--card:#fff;--or:#f58220;--orD:#b4530a;--ok:#14794a;--okB:#e0f3e9;--bad:#b92f2f;--badB:#fbe6e5;--warn:#8a5a00;--warnB:#fdf0d5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,6 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+.lg{width:36px;height:36px;border-radius:9px;flex:none}
 header h1{font-size:19px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sync{font-size:13px;color:#d4deef;padding:8px 0;text-align:right}
 main{max-width:640px;margin:0 auto;padding:14px 14px 20px}
@@ -72,7 +75,7 @@ ol{padding-left:22px;margin:0 0 14px}li{margin-bottom:8px}
 </style>
 </head>
 <body>
-<header><h1 id="ttl">Kurs daftari</h1><button id="sync" data-a="sync"></button></header>
+<header><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f5eede"/><g transform="translate(256 256) scale(0.95) translate(-253 -245)"><path d="M100 68L365 50Q428 48 431 115L440 290Q441 365 378 370L210 382L92 469L112 388Q48 378 43 315L31 145Q30 73 100 68Z" transform="translate(17 13)" fill="#ee8f1c"/><path d="M100 68L365 50Q428 48 431 115L440 290Q441 365 378 370L210 382L92 469L112 388Q48 378 43 315L31 145Q30 73 100 68Z" fill="#182a63"/><path d="M126 316L114 146L238 257L344 130L356 299" fill="none" stroke="#f5eede" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="423" cy="60" r="57" fill="#f5eede"/><circle cx="423" cy="60" r="46" fill="#ee8f1c"/><path d="M398 62L448 58M421 35L425 85" stroke="#f5eede" stroke-width="16"/></g></svg><h1 id="ttl">Kurs daftari</h1><button id="sync" data-a="sync"></button></header>
 <main id="m"></main>
 <nav id="n"></nav>
 <div id="bg"><div id="sh" role="dialog" aria-modal="true"></div></div>
@@ -159,7 +162,7 @@ const SMS={
 const blank=()=>({g:{},s:{},a:{},p:{},m:{},c:{}});
 let S={d:blank(),dirty:{},rev:0,url:'',kod:'',rol:'',demo:0};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.d)S=Object.assign(S,x)}catch(e){}
-let V={tab:'dav',date:'',gid:'',q:'',pf:'qarz',sg:'',ym:''}, busy=false, err='', seq=Date.now(), after=null;
+let V={tab:'dav',date:'',gid:'',q:'',pf:'qarz',sg:'',ym:''}, busy=false, err='', seq=Date.now(), after=null, IP=null;
 
 /* ---------- yordamchi ---------- */
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -232,7 +235,8 @@ function draw(){paidC=null;if(!V.date)V.date=today();if(!V.ym)V.ym=today().slice
  $('#ttl').textContent=TAB[V.tab];
  $('#n').innerHTML=Object.keys(TAB).map(k=>`<button data-a="tab" data-i="${k}" class="${V.tab===k?'on':''}" ${V.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${TAB[k]}</button>`).join('');
  $('#m').innerHTML=(V.tab!=='soz'&&!groups().length)?welcome():({dav:vDav,oq:vOq,tol:vTol,his:vHis,soz:vSoz})[V.tab]();status()}
-const welcome=()=>`<div class="card"><h2 style="margin-top:0">Boshlaymiz</h2><p>Avval guruh oching, keyin unga o'quvchilarni qo'shing.</p><button class="btn" data-a="gedit">Guruh ochish</button>${S.url?'':`<button class="btn sec" data-a="demo">Namuna bilan sinab ko'rish</button><button class="btn sec" data-a="conn">Serverga ulanish</button>`}</div>`;
+const inst=()=>IP?'<button class="btn" data-a="install">Ilovani telefonga o\'rnatish</button>':'';
+const welcome=()=>`${inst()}<div class="card"><h2 style="margin-top:0">Boshlaymiz</h2><p>Avval guruh oching, keyin unga o'quvchilarni qo'shing.</p><button class="btn" data-a="gedit">Guruh ochish</button>${S.url?'':`<button class="btn sec" data-a="demo">Namuna bilan sinab ko'rish</button><button class="btn sec" data-a="conn">Serverga ulanish</button>`}</div>`;
 
 function vDav(){const d=V.date,w=wd(d);let gs=groups();const td=gs.filter(g=>(g.d||[]).includes(w)),rest=gs.filter(g=>!td.includes(g));gs=[...td,...rest];
  if(!gs.some(g=>g.id===V.gid))V.gid=gs[0].id;const g=get('g',V.gid);
@@ -275,7 +279,7 @@ function vHis(){const ym=V.ym,P=all('p').filter(p=>p.d.slice(0,7)===ym),inc=P.re
  ${top.length?`<h2>Ko'p sababsiz qoldirganlar</h2><div class="list">${top.map(([i,n])=>`<button class="row" data-a="prof" data-i="${i}"><span class="t"><b>${E(S.d.s[i].n)}</b></span><span class="tag bad">${n} marta</span></button>`).join('')}</div>`:''}
  <h2>Excel uchun yuklab olish</h2><button class="btn sec" data-a="csv" data-i="dav">Davomat, ${fm(ym)}</button>${rah()?`<button class="btn sec" data-a="csv" data-i="tol">To'lovlar, ${fm(ym)}</button>`:''}<button class="btn sec" data-a="csv" data-i="oq">O'quvchilar va qarzlar</button>`}
 
-function vSoz(){const c=cfg();return`${rah()?`<div class="card"><label class="f">Kurs nomi (SMS oxirida chiqadi)<input id="ck" value="${E(c.kurs)}"></label><label class="f">Oylik to'lov sanasi (1 dan 28 gacha)<input id="cd" inputmode="numeric" value="${+c.kun}"></label><button class="btn" data-a="csave" style="margin:0">Saqlash</button></div>
+function vSoz(){const c=cfg();return`${inst()}${rah()?`<div class="card"><label class="f">Kurs nomi (SMS oxirida chiqadi)<input id="ck" value="${E(c.kurs)}"></label><label class="f">Oylik to'lov sanasi (1 dan 28 gacha)<input id="cd" inputmode="numeric" value="${+c.kun}"></label><button class="btn" data-a="csave" style="margin:0">Saqlash</button></div>
  <h2>SMS matnlari</h2><div class="list">${Object.keys(SMS).filter(k=>k!=='erkin').map(k=>`<button class="row" data-a="tedit" data-i="${k}"><span class="t"><b>${SMS[k][0]}</b><small>${E(tpl(k))}</small></span></button>`).join('')}</div>`:''}
  <h2>Umumiy baza</h2><div class="card">${S.url?`<p style="margin-top:0">Ulangan: <b>${S.rol==='admin'?'administrator':'rahbar'}</b></p>${rah()?'<button class="btn" data-a="invite">Administrator havolasini nusxalash</button>':''}<button class="btn sec" data-a="logout" style="margin:0">Bu telefondan chiqish</button>`:`<p style="margin-top:0">Hozir ma'lumot faqat shu telefonda. Administrator ham ishlashi va ma'lumot yo'qolmasligi uchun serverga ulang.</p><button class="btn" data-a="setup">Yangi server ochish</button><button class="btn sec" data-a="conn" style="margin:0">Tayyor serverga ulanish</button>`}</div>
  ${rah()?'<button class="btn sec" data-a="backup">Zaxira nusxani yuklab olish</button>':''}${S.demo?'<button class="btn del" data-a="wipe">Namunani o\'chirish va boshlash</button>':''}`}
@@ -381,6 +385,7 @@ const ACT={
  invite:()=>copy(location.href.split('#')[0]+'#u='+encodeURIComponent(S.url),'Havola nusxalandi. Kodni alohida yuboring'),
  logout:()=>{const n=Object.keys(S.dirty).length;ask('Chiqish',n?n+" ta o'zgarish hali serverga bormagan va yo'qoladi.":"Ma'lumot serverda qoladi, bu telefondan o'chadi.",'Chiqish',()=>{S={d:blank(),dirty:{},rev:0,url:'',kod:'',rol:'',demo:0};err='';save();V.tab='dav';close()})},
  wipe:()=>ask("Namunani o'chirish","Barcha namuna ma'lumotlari o'chadi.","O'chirish",()=>{S.d=blank();S.dirty={};S.demo=0;save();V.tab='dav';close()}),
+ install:async()=>{const p=IP;if(!p)return;IP=null;p.prompt();await p.userChoice;draw()},
  demo,sync:()=>{S.url?sync():(V.tab='soz',draw())},
  backup:()=>dl('kurs-zaxira-'+today()+'.json',JSON.stringify(S.d),'application/json'),
  csv:i=>{const ym=V.ym;if(i==='tol')csv('tolovlar-'+ym+'.csv',[['Sana',"O'quvchi",'Guruh','Summa','Turi','Qabul qildi','Izoh'],...all('p').filter(p=>p.d.slice(0,7)===ym).sort((a,b)=>a.d.localeCompare(b.d)).map(p=>{const s=S.d.s[p.s]||{};return[p.d,s.n,gn(s.g),p.sum,p.k,p.by,p.iz]})]);
@@ -397,6 +402,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#bg').classList.
 let lastDay=today();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(lastDay!==today()){lastDay=V.date=today();if(!$('#bg').classList.contains('on'))draw()}sync()});
 addEventListener('online',sync);setInterval(()=>{if(!document.hidden)sync()},45000);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;if(!$('#bg').classList.contains('on'))draw()});
+addEventListener('appinstalled',()=>{IP=null;toast("Ilova o'rnatildi")});
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('kurs-sw.js',{scope:'./kurs.html'}).catch(()=>{});
 draw();sync();if(!S.url&&/u=/.test(location.hash))conn();
 </script>
 </body>
